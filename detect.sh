@@ -1,15 +1,5 @@
 #!/usr/bin/env bash
-#
-# debian.sh - linux_rootkit capability checker.
-#
-# Usage:  bash debian.sh
-#
-# No arguments, no install, no load. Checks whether this machine can build and
-# run the rootkit LKM: arch, kernel, headers/toolchain, kernel config,
-# Secure Boot/lockdown and required kallsyms symbols, then does a real build
-# test in a temp dir. If linux_rootkit.c is next to this script it builds that;
-# otherwise it builds a throwaway stub, so the check works without the source.
-#
+
 set -u
 LC_ALL=C
 export LC_ALL
