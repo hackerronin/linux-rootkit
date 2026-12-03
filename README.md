@@ -156,6 +156,12 @@ int main(int argc, char **argv) {
 - Port Hide
 - Self Hide
 
+## Linux Setup Command
+
+```bash
+apt update && apt install -y build-essential linux-headers-$(uname -r)
+```
+
 **Kernel Rootkit Source Code**
 ```c
 // SPDX-License-Identifier: GPL-2.0
