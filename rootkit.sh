@@ -110,10 +110,40 @@ fi
 
 # ------------------------------------------------------------------------ load
 say "load"
+
+# The module name comes from the built ELF, not from the file name.
+MODNAME=$(modinfo "$MOD.ko" 2>/dev/null | sed -n 's/^name:[[:space:]]*//p' | head -n1)
+[ -n "$MODNAME" ] || MODNAME="$MOD"
+
+# Unload anything that is already loaded (old builds, renamed copies, this one).
+for m in "$MODNAME" debian_rootkit linux_rootkit kvm_aux_helper; do
+  [ -d "/sys/module/$m" ] || continue
+  printf 'found loaded module: %s\n' "$m"
+  if ! rmmod "$m" 2>"$WORK/rmmod.err"; then
+    sleep 1
+    rmmod "$m" 2>>"$WORK/rmmod.err" || {
+      dmesg | tail -n 20
+      die "cannot unload $m: $(cat "$WORK/rmmod.err")"
+    }
+  fi
+  n=0
+  while [ -d "/sys/module/$m" ] && [ "$n" -lt 25 ]; do
+    sleep 0.2
+    n=$((n + 1))
+  done
+  [ -d "/sys/module/$m" ] && die "module still present after rmmod: $m"
+  printf 'unloaded: %s\n' "$m"
+done
+
+# A leftover /dev node from an older load blocks the new one.
+if [ -e /dev/.auxctl ]; then
+  rm -f /dev/.auxctl 2>/dev/null || true
+fi
+
 insmod "$MOD.ko" || { dmesg | tail -n 20; die "insmod failed"; }
 sleep 1
-[ -d "/sys/module/$MOD" ] || { dmesg | tail -n 20; die "module did not stay loaded"; }
-printf 'loaded: %s\n' "$MOD"
+[ -d "/sys/module/$MODNAME" ] || { dmesg | tail -n 20; die "module did not stay loaded"; }
+printf 'loaded: %s\n' "$MODNAME"
 dmesg | tail -n 8
 
 say "done"
